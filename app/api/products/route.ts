@@ -1,12 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { Prisma } from '@prisma/client';
 import { z } from 'zod';
+
+const variantSchema = z.object({
+  sku: z.string().min(1),
+  color: z.string().optional(),
+  size: z.string().optional(),
+  material: z.string().optional(),
+  price: z.number().positive(),
+  compareAtPrice: z.number().positive().optional().nullable(),
+  initialQty: z.number().int().min(0).default(0),
+});
 
 const createSchema = z.object({
   name: z.string().min(1),
   description: z.string().min(1),
   categoryId: z.string().cuid(),
   tags: z.array(z.string()).default([]),
+  isActive: z.boolean().default(false),
+  variants: z.array(variantSchema).default([]),
 });
 
 export async function GET(request: NextRequest) {
@@ -19,7 +32,7 @@ export async function GET(request: NextRequest) {
   const maxPrice = searchParams.get('maxPrice');
   const inStock = searchParams.get('inStock') === 'true';
 
-  const where: Parameters<typeof prisma.product.findMany>[0]['where'] = {
+  const where: Prisma.ProductWhereInput = {
     isActive: true,
     isArchived: false,
     ...(category && { category: { slug: category } }),
@@ -38,13 +51,7 @@ export async function GET(request: NextRequest) {
     ...(inStock && { variants: { some: { inventory: { quantity: { gt: 0 } } } } }),
   };
 
-  const orderBy: Parameters<typeof prisma.product.findMany>[0]['orderBy'] = (() => {
-    switch (sort) {
-      case 'price_asc': return { variants: { _min: { price: 'asc' as const } } };
-      case 'price_desc': return { variants: { _min: { price: 'desc' as const } } };
-      default: return { createdAt: 'desc' as const };
-    }
-  })();
+  const orderBy: Prisma.ProductOrderByWithRelationInput = { createdAt: 'desc' as const };
 
   const [products, total] = await Promise.all([
     prisma.product.findMany({
@@ -71,12 +78,33 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Validation failed', details: parsed.error.flatten() }, { status: 400 });
   }
 
-  const { name, description, categoryId, tags } = parsed.data;
-  const slug = name.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
+  const { name, description, categoryId, tags, isActive, variants } = parsed.data;
+  const slug = name.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
 
-  const product = await prisma.product.create({
-    data: { name, slug, description, categoryId, tags, isActive: false },
-    include: { category: true, images: true, variants: true },
+  const product = await prisma.$transaction(async (tx) => {
+    const created = await tx.product.create({
+      data: {
+        name,
+        slug,
+        description,
+        categoryId,
+        tags,
+        isActive,
+        variants: variants.length > 0 ? {
+          create: variants.map(({ sku, color, size, material, price, compareAtPrice, initialQty }) => ({
+            sku,
+            color: color || null,
+            size: size || null,
+            material: material || null,
+            price,
+            compareAtPrice: compareAtPrice ?? null,
+            inventory: { create: { quantity: initialQty } },
+          })),
+        } : undefined,
+      },
+      include: { category: true, images: true, variants: { include: { inventory: true } } },
+    });
+    return created;
   });
 
   return NextResponse.json({ data: product }, { status: 201 });

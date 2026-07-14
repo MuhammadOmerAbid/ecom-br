@@ -22,8 +22,15 @@ export const cartService = {
   },
 
   async addItem(cartId: string, variantId: string, quantity: number) {
-    const inventory = await prisma.inventoryRecord.findUnique({ where: { variantId } });
-    if (!inventory || inventory.quantity < quantity) {
+    const [inventory, existingItem] = await Promise.all([
+      prisma.inventoryRecord.findUnique({ where: { variantId } }),
+      prisma.cartItem.findUnique({ where: { cartId_variantId: { cartId, variantId } } }),
+    ]);
+
+    // Check against the cart's resulting total, not just the increment — an
+    // item already in the cart should still be capped at available stock.
+    const requestedTotal = (existingItem?.quantity ?? 0) + quantity;
+    if (!inventory || inventory.quantity < requestedTotal) {
       throw new Error('Insufficient stock');
     }
 

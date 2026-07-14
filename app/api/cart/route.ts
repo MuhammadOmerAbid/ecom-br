@@ -18,11 +18,6 @@ export async function POST(request: NextRequest) {
   const session = await auth();
   const { cartId, variantId, quantity } = await request.json();
 
-  const cart = await cartService.addItem(
-    cartId,
-    variantId,
-    quantity ?? 1,
-    session?.user?.id
-  );
+  const cart = await cartService.addItem(cartId, variantId, quantity ?? 1);
   return NextResponse.json({ data: cart });
 }

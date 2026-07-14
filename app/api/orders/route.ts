@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/lib/auth';
+import { Prisma } from '@prisma/client';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -12,8 +13,8 @@ export async function GET(request: NextRequest) {
   const session = await auth();
   const isStaff = ['STAFF', 'ADMIN'].includes(session?.user?.role ?? '');
 
-  const where: Parameters<typeof prisma.order.findMany>[0]['where'] = {
-    ...(status && { status: status as Parameters<typeof prisma.order.findMany>[0]['where'] extends { status?: infer S } ? S : never }),
+  const where: Prisma.OrderWhereInput = {
+    ...(status && { status: status as Prisma.EnumOrderStatusFilter['equals'] }),
     ...(q && {
       OR: [
         { id: { contains: q, mode: 'insensitive' } },

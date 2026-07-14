@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { orderService } from '@/services/order.service';
+import { notificationService } from '@/services/notification.service';
 import { auth } from '@/lib/auth';
 import { z } from 'zod';
 
 const schema = z.object({
   paymentIntentId: z.string(),
   shippingAddress: z.object({
-    name: z.string(),
+    name: z.string().optional(),
     line1: z.string(),
     line2: z.string().optional(),
     city: z.string(),
@@ -32,15 +33,23 @@ export async function POST(request: NextRequest) {
   }
 
   const { cartId } = intent.metadata;
+  const { name: _name, ...shippingAddress } = parsed.data.shippingAddress;
 
-  const order = await orderService.createFromCart(
+  // Idempotent — if the Stripe webhook already created this order (it can
+  // race with this request), createFromCart returns the existing order
+  // instead of erroring or creating a duplicate.
+  const { order, created } = await orderService.createFromCart(
     cartId,
     intent.id,
-    JSON.stringify(parsed.data.shippingAddress),
+    shippingAddress,
     session?.user?.id,
     parsed.data.guestEmail,
     parsed.data.discountCode
   );
 
-  return NextResponse.json({ data: { orderId: order.id } }, { status: 201 });
+  if (created) {
+    await notificationService.sendOrderConfirmation(order.id);
+  }
+
+  return NextResponse.json({ data: { orderId: order.id } }, { status: created ? 201 : 200 });
 }

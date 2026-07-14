@@ -96,8 +96,9 @@ model User {
 
 model Address {
   id         String   @id @default(cuid())
-  userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Nullable: guest checkout (FR-CS-17) creates an Address with no User attached.
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
   line1      String
   line2      String?
   city       String

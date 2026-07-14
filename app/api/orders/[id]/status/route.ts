@@ -18,8 +18,11 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     return NextResponse.json({ error: 'Validation failed', details: parsed.error.flatten() }, { status: 400 });
   }
 
-  if (parsed.data.status === 'SHIPPED' && !parsed.data.trackingNumber) {
-    return NextResponse.json({ error: 'trackingNumber required when shipping' }, { status: 400 });
+  if (parsed.data.status === 'SHIPPED' && (!parsed.data.trackingNumber || !parsed.data.carrier)) {
+    return NextResponse.json(
+      { error: 'trackingNumber and carrier are both required when marking an order as shipped' },
+      { status: 400 }
+    );
   }
 
   const order = await orderService.advanceStatus(

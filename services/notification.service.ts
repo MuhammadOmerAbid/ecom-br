@@ -24,7 +24,29 @@ export const notificationService = {
       from: FROM_EMAIL,
       to,
       subject: `Order Confirmed — #${order.id.slice(-8).toUpperCase()}`,
-      react: createElement(OrderConfirmationEmail, { order }),
+      react: createElement(OrderConfirmationEmail, {
+        order: {
+          id: order.id,
+          total: Number(order.total),
+          items: order.items.map((i) => ({
+            quantity: i.quantity,
+            unitPrice: Number(i.unitPrice),
+            variant: {
+              sku: i.variant.sku,
+              product: {
+                name: i.variant.product.name,
+                images: i.variant.product.images,
+              },
+            },
+          })),
+          shippingAddress: {
+            line1: order.shippingAddress.line1,
+            city: order.shippingAddress.city,
+            state: order.shippingAddress.state,
+            postalCode: order.shippingAddress.postalCode,
+          },
+        },
+      }),
     });
   },
 

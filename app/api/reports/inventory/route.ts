@@ -6,7 +6,7 @@ export async function GET() {
 
   const summary = {
     lowStockCount: lowStock.length,
-    outOfStockCount: lowStock.filter((v) => v.inventory?.quantity === 0).length,
+    outOfStockCount: lowStock.filter((v) => v.quantity === 0).length,
     items: lowStock,
   };
 

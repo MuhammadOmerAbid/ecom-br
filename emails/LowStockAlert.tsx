@@ -8,7 +8,7 @@ export function LowStockAlertEmail({ variants }: LowStockAlertEmailProps) {
   return (
     <Html>
       <Head />
-      <Preview>Low stock alert — {variants.length} item(s) need restocking</Preview>
+      <Preview>{`Low stock alert — ${variants.length} item(s) need restocking`}</Preview>
       <Body style={{ fontFamily: 'Montserrat, sans-serif', background: '#f5f0ea', margin: 0, padding: 0 }}>
         <Container style={{ maxWidth: 600, margin: '0 auto', padding: '40px 20px' }}>
           <Heading style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 36, color: '#141410', margin: '0 0 40px' }}>

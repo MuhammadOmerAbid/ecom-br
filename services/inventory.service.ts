@@ -1,17 +1,30 @@
 import { prisma } from '@/lib/prisma';
-import type { AuditSource } from '@prisma/client';
+import type { AuditSource, Prisma } from '@prisma/client';
 import { notificationService } from './notification.service';
 
+// Subset of the Prisma client available inside `prisma.$transaction(async (tx) => ...)`.
+type Tx = Prisma.TransactionClient;
+
 export const inventoryService = {
+  /**
+   * Decrements stock for each item, using `SELECT ... FOR UPDATE` to serialize
+   * concurrent buyers of the same variant.
+   *
+   * Pass `tx` when this needs to participate in a caller's existing transaction
+   * (e.g. order creation) — calling `prisma.$transaction` again from inside
+   * another open transaction opens a second pooled connection and can deadlock
+   * or exhaust the pool under load. Omit `tx` for standalone callers.
+   */
   async decrementStock(
     items: { variantId: string; quantity: number }[],
     orderId: string,
-    userId: string
+    userId: string,
+    tx?: Tx
   ) {
-    return prisma.$transaction(async (tx) => {
+    const run = async (client: Tx) => {
       for (const { variantId, quantity } of items) {
         // Row-level lock prevents race conditions (two users buying last item simultaneously)
-        const record = await tx.$queryRaw<{ id: string; quantity: number }[]>`
+        const record = await client.$queryRaw<{ id: string; quantity: number }[]>`
           SELECT id, quantity FROM "InventoryRecord"
           WHERE "variantId" = ${variantId}
           FOR UPDATE
@@ -24,12 +37,12 @@ export const inventoryService = {
 
         const newQty = record[0].quantity - quantity;
 
-        await tx.inventoryRecord.update({
+        await client.inventoryRecord.update({
           where: { variantId },
           data: { quantity: newQty },
         });
 
-        await tx.inventoryAudit.create({
+        await client.inventoryAudit.create({
           data: {
             inventoryId: record[0].id,
             userId,
@@ -41,22 +54,25 @@ export const inventoryService = {
           },
         });
       }
-    });
+    };
+
+    return tx ? run(tx) : prisma.$transaction(run);
   },
 
   async reinstateStock(
     items: { variantId: string; quantity: number }[],
     orderId: string,
-    userId: string
+    userId: string,
+    tx?: Tx
   ) {
-    return prisma.$transaction(async (tx) => {
+    const run = async (client: Tx) => {
       for (const { variantId, quantity } of items) {
-        const record = await tx.inventoryRecord.update({
+        const record = await client.inventoryRecord.update({
           where: { variantId },
           data: { quantity: { increment: quantity } },
         });
 
-        await tx.inventoryAudit.create({
+        await client.inventoryAudit.create({
           data: {
             inventoryId: record.id,
             userId,
@@ -68,7 +84,9 @@ export const inventoryService = {
           },
         });
       }
-    });
+    };
+
+    return tx ? run(tx) : prisma.$transaction(run);
   },
 
   async adjustStock(
