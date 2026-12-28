@@ -4,7 +4,7 @@
 
 **REST API, database schema, and business logic services for the Decor home décor e-commerce platform.**
 
-[![CI](https://github.com/your-org/ecom-br/actions/workflows/ci.yml/badge.svg)](https://github.com/your-org/ecom-br/actions/workflows/ci.yml)
+[![CI](https://github.com/MuhammadOmerAbid/ecom-br/actions/workflows/ci.yml/badge.svg)](https://github.com/MuhammadOmerAbid/ecom-br/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js&logoColor=white)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -12,7 +12,7 @@
 [![Prisma](https://img.shields.io/badge/Prisma-5.x-2D3748?logo=prisma&logoColor=white)](https://prisma.io)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://postgresql.org)
 
-[API Docs](#api-endpoints) · [Report Bug](https://github.com/your-org/ecom-br/issues/new?template=bug_report.md) · [Request Feature](https://github.com/your-org/ecom-br/issues/new?template=feature_request.md) · [Frontend Repo](https://github.com/your-org/ecom-fr)
+[API Docs](#api-endpoints) · [Report Bug](https://github.com/MuhammadOmerAbid/ecom-br/issues/new?template=bug_report.md) · [Request Feature](https://github.com/MuhammadOmerAbid/ecom-br/issues/new?template=feature_request.md) · [Frontend Repo](https://github.com/MuhammadOmerAbid/ecom-fr)
 
 </div>
 
@@ -46,7 +46,7 @@
 
 All stock mutations (customer purchases, manual adjustments, CSV imports) are atomic database transactions with row-level locking to prevent inventory oversell race conditions. Stripe webhooks drive order lifecycle events so no order is ever lost due to transient network failures.
 
-> **Related repository:** [`ecom-fr`](https://github.com/your-org/ecom-fr) — Next.js storefront and admin UI.
+> **Related repository:** [`ecom-fr`](https://github.com/MuhammadOmerAbid/ecom-fr) — Next.js storefront and admin UI.
 
 ---
 
@@ -168,7 +168,7 @@ ecom-br/
 ### Installation
 
 ```bash
-git clone https://github.com/your-org/ecom-br.git
+git clone https://github.com/MuhammadOmerAbid/ecom-br.git
 cd ecom-br
 npm install
 ```
@@ -459,8 +459,8 @@ npx prisma migrate deploy
 We welcome contributions! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow, branch naming conventions, commit message format, and pull request process.
 
 **Quick links:**
-- [Open a bug report](https://github.com/your-org/ecom-br/issues/new?template=bug_report.md)
-- [Request a feature](https://github.com/your-org/ecom-br/issues/new?template=feature_request.md)
+- [Open a bug report](https://github.com/MuhammadOmerAbid/ecom-br/issues/new?template=bug_report.md)
+- [Request a feature](https://github.com/MuhammadOmerAbid/ecom-br/issues/new?template=feature_request.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Security Policy](SECURITY.md)
 
