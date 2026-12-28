@@ -4,7 +4,6 @@
 
 **REST API, database schema, and business logic services for the Decor home décor e-commerce platform.**
 
-[![CI](https://github.com/MuhammadOmerAbid/ecom-br/actions/workflows/ci.yml/badge.svg)](https://github.com/MuhammadOmerAbid/ecom-br/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js&logoColor=white)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
